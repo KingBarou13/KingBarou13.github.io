@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Fighting Style Archetypes</title>
+
+<style>
+    :root {
+        --bg: #0f0f0f;
+        --text: #ffffff;
+        --card-bg: #1a1a1a;
+        --glow: #ff3737;
+    }
+
+    body.light {
+        --bg: #f6f6f6;
+        --text: #111;
+        --card-bg: #ffffff;
+        --glow: #1e90ff;
+    }
+
+    body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin: 0;
+        padding: 30px;
+        transition: background 0.3s, color 0.3s;
+    }
+
+    h1 {
+        margin-bottom: 20px;
+    }
+
+    .theme-toggle {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        padding: 10px 18px;
+        background: var(--card-bg);
+        border: 1px solid var(--text);
+        color: var(--text);
+        cursor: pointer;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+    .theme-toggle:hover {
+        box-shadow: 0 0 10px var(--glow);
+    }
+
+    #compareBtn {
+        position: fixed;
+        left: 20px;
+        top: 20px;
+        padding: 10px 18px;
+        background: var(--card-bg);
+        border: 1px solid var(--text);
+        color: var(--text);
+        cursor: pointer;
+        border-radius: 8px;
+        transition: 0.3s;
+    }
+
+    #compareBtn:hover {
+        box-shadow: 0 0 10px var(--glow);
+    }
+
+    #comparePanel {
+        position: fixed;
+        left: -400px;
+        top: 0;
+        width: 350px;
+        height: 100%;
+        background: var(--card-bg);
+        border-right: 2px solid var(--text);
+        padding: 20px;
+        text-align: left;
+        transition: left 0.4s;
+        overflow-y: auto;
+        z-index: 20;
+    }
+
+    #comparePanel.open {
+        left: 0;
+    }
+
+    .container {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 40px;
+        margin-top: 40px;
+    }
+
+    /* CARD STRUCTURE — FIXED FOR CENTERED FLIP */
+    .style-card {
+        width: 280px;
+        height: 380px;
+        perspective: 900px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+    }
+
+    .card-inner {
+        width: 100%;
+        height: 100%;
+        position: relative;
+
+        transform-style: preserve-3d;
+        transform-origin: center center;
+        transition: transform 0.6s ease;
+    }
+
+    .style-card.flipped .card-inner {
+        transform: rotateY(180deg);
+    }
+
+    .card-front,
+    .card-back {
+        position: absolute;
+        top: 0;
+        left: 0;
+
+        width: 100%;
+        height: 100%;
+        border-radius: 12px;
+
+        background: var(--card-bg);
+        border: 1px solid #333;
+
+        backface-visibility: hidden;
+        box-sizing: border-box;
+
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+
+        transition: box-shadow 0.3s;
+    }
+
+    .style-card:hover .card-front {
+        box-shadow: 0 0 18px var(--glow);
+    }
+
+    .card-back {
+        transform: rotateY(180deg);
+        overflow: hidden;
+    }
+
+    /* Icon */
+    .icon {
+        width: 120px;
+        height: 120px;
+        opacity: 0.9;
+        transition: opacity 0.3s;
+    }
+
+    .style-card:hover .icon {
+        opacity: 1;
+    }
+
+    /* Hover label */
+    .label {
+        margin-top: 10px;
+        font-size: 20px;
+        font-weight: bold;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .style-card:hover .label {
+        opacity: 1;
+    }
+
+    /* Back-content wrapper (prevents drift) */
+    .back-content {
+        padding: 20px;
+        width: 100%;
+        height: 100%;
+        text-align: left;
+        box-sizing: border-box;
+    }
+
+    .desc-full {
+        margin-top: 10px;
+        max-height: 0;
+        overflow: hidden;
+        transition: max-height 0.4s ease;
+    }
+
+    .desc-full.open {
+        max-height: 800px;
+    }
+
+    @media(max-width: 700px) {
+        .container {
+            flex-direction: column;
+            align-items: center;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<button class="theme-toggle" onclick="toggleTheme()">Toggle Theme</button>
+<button id="compareBtn" onclick="toggleCompare()">Compare Styles</button>
+
+<div id="comparePanel">
+    <h2>Compare Fighting Styles</h2>
+
+    <p><strong>Brawler:</strong><br>
+        Power-focused fighter using heavy, knockout-intent punches.</p>
+
+    <p><strong>Pressure Fighter:</strong><br>
+        High-volume attacker overwhelming opponents with pace.</p>
+
+    <p><strong>Balanced:</strong><br>
+        A well-rounded, adaptable fighter mixing power and speed.</p>
+</div>
+
+<h1>Fighting Style Archetypes</h1>
+
+<div class="container">
+
+    <!-- BRAWLER -->
+    <div class="style-card" onclick="flipCard(this)">
+        <div class="card-inner">
+
+            <div class="card-front">
+                <img src="punch.png" class="icon">
+                <div class="label">Brawler</div>
+            </div>
+
+            <div class="card-back">
+                <div class="back-content">
+                    <h2>Brawler</h2>
+                    <div class="desc-full">
+                        A power-driven fighter who relies on heavy strikes and knockout threats.
+                        Brawlers throw fewer punches but each is extremely forceful and designed
+                        to overwhelm an opponent in close combat.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PRESSURE FIGHTER -->
+    <div class="style-card" onclick="flipCard(this)">
+        <div class="card-inner">
+
+            <div class="card-front">
+                <img src="speedometer.png" class="icon">
+                <div class="label">Pressure Fighter</div>
+            </div>
+
+            <div class="card-back">
+                <div class="back-content">
+                    <h2>Pressure Fighter</h2>
+                    <div class="desc-full">
+                        A relentless, high-energy fighter who constantly forces engagement.
+                        Pressure fighters thrive on nonstop combinations, pace, and volume
+                        that wear opponents down over time.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- BALANCED -->
+    <div class="style-card" onclick="flipCard(this)">
+        <div class="card-inner">
+
+            <div class="card-front">
+                <img src="yin-yang.png" class="icon">
+                <div class="label">Balanced</div>
+            </div>
+
+            <div class="card-back">
+                <div class="back-content">
+                    <h2>Balanced Fighter</h2>
+                    <div class="desc-full">
+                        A versatile, adaptable fighter combining strong fundamentals in both
+                        power and speed. Balanced fighters can shift strategies mid-match
+                        to counter their opponent’s tendencies.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+<script>
+function flipCard(card) {
+    card.classList.toggle("flipped");
+
+    const desc = card.querySelector(".desc-full");
+    desc.classList.toggle("open");
+}
+
+function toggleTheme() {
+    document.body.classList.toggle("light");
+}
+
+function toggleCompare() {
+    document.getElementById("comparePanel").classList.toggle("open");
+}
+</script>
+
+</body>
+</html>
